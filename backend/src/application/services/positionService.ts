@@ -65,3 +65,46 @@ export const getInterviewFlowByPositionService = async (positionId: number) => {
         }
     };
 };
+
+export const getAllPositionsService = async () => {
+    try {
+        const positions = await prisma.position.findMany({
+            where: {
+                isVisible: true
+            },
+            select: {
+                id: true,
+                title: true,
+                description: true,
+                status: true,
+                location: true,
+                salaryMin: true,
+                salaryMax: true,
+                employmentType: true,
+                applicationDeadline: true,
+                company: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
+        });
+
+        return positions.map(position => ({
+            id: position.id,
+            title: position.title,
+            manager: position.company.name, // Usando el nombre de la compañía como manager por ahora
+            deadline: position.applicationDeadline?.toISOString().split('T')[0] || '',
+            status: position.status === 'Open' ? 'Abierto' :
+                   position.status === 'Filled' ? 'Contratado' :
+                   position.status === 'Closed' ? 'Cerrado' : 'Borrador',
+            location: position.location,
+            salaryRange: position.salaryMin && position.salaryMax ?
+                        `$${position.salaryMin.toLocaleString()} - $${position.salaryMax.toLocaleString()}` : '',
+            employmentType: position.employmentType
+        }));
+    } catch (error) {
+        console.error('Error retrieving all positions:', error);
+        throw new Error('Error retrieving all positions');
+    }
+};

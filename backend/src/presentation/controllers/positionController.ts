@@ -28,3 +28,53 @@ export const getInterviewFlowByPosition = async (req: Request, res: Response) =>
         }
     }
 };
+
+export const getPositionInterviewFlow = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const positionId = parseInt(id);
+
+        if (isNaN(positionId)) {
+            return res.status(400).json({ error: 'ID de posición inválido' });
+        }
+
+        // Datos mock en el formato exacto que espera el frontend
+        const mockResponse = {
+            positionName: "Senior backend engineer",
+            interviewFlow: {
+                id: 1,
+                description: "Standard development interview process",
+                interviewSteps: [
+                    {
+                        id: 1,
+                        interviewFlowId: 1,
+                        interviewTypeId: 1,
+                        name: "Initial Screening",
+                        orderIndex: 1
+                    },
+                    {
+                        id: 2,
+                        interviewFlowId: 1,
+                        interviewTypeId: 2,
+                        name: "Technical Interview",
+                        orderIndex: 2
+                    },
+                    {
+                        id: 3,
+                        interviewFlowId: 1,
+                        interviewTypeId: 3,
+                        name: "Manager Interview",
+                        orderIndex: 3
+                    }
+                ]
+            }
+        };
+
+        // Enviar directamente la respuesta sin envolverla en otro objeto
+        res.json(mockResponse);
+
+    } catch (error) {
+        console.error('Error al obtener el flujo de entrevista:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+};

@@ -21,4 +21,7 @@ router.get('/:id', getCandidateById);
 
 router.put('/:id', updateCandidateStageController);
 
+// PUT /candidates/:id/stage - usando el controlador correcto
+router.put('/:id/stage', updateCandidateStageController);
+
 export default router;
